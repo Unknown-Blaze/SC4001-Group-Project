@@ -10,7 +10,7 @@ NTU SC4001 group project comparing full fine-tuning with domain-specific LoRA ad
 
 ## What it does
 
-Trains five sentiment classifiers on pooled IMDB and Yelp reviews and tests them in-domain and on Amazon reviews the models never saw. Method A is pooled training (TF-IDF + FFNN, frozen E5 + linear head, full BERT fine-tuning). Method B trains one LoRA adapter per domain on a frozen E5 backbone, combines them with a learned fusion gate, and adapts only that gate at test time with entropy minimisation (TENT). The fusion model reached 0.9482 Macro-F1 in-domain and 0.9427 on Amazon with under 1% of BERT's trainable parameters (full tables under [Results Summary](#-results-summary)).
+Trains five sentiment classifiers on pooled IMDB and Yelp reviews and tests them in-domain and on Amazon reviews the models never saw. Method A is pooled training (TF-IDF + FFNN, frozen E5 + linear head, full BERT fine-tuning). Method B trains one LoRA adapter per domain on a frozen E5 backbone, combines them with a learned fusion gate, and adapts only that gate at test time with entropy minimisation (TENT). The fusion model reached 0.9482 Macro-F1 in-domain and 0.9427 on Amazon with under 1% of BERT's trainable parameters (full tables under [Results Summary](#results-summary)).
 
 ## Tech
 
@@ -39,31 +39,31 @@ A CUDA GPU is recommended; trained checkpoints are not committed.
 
 ---
 
-## 📋 Table of Contents
+## Table of Contents
 
-- [Overview](#-overview)
+- [Overview](#overview)
 - [Research Questions](#research-questions)
-- [Project Structure](#-project-structure)
+- [Project Structure](#project-structure)
 - [Methodology](#methodology)
-- [Installation](#-installation)
-- [Usage](#-usage)
-- [Results Summary](#-results-summary)
-- [References](#-references)
-- [Contributors](#-contributors)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Results Summary](#results-summary)
+- [References](#references)
+- [Contributors](#contributors)
 
 ---
 
-## 🎯 Overview
+## Overview
 
-This repository implements a rigorous comparative study of **traditional empirical risk minimization (ERM)** versus **parameter-efficient LoRA-based adaptation** for cross-domain sentiment classification. The work investigates how domain-specific lightweight adapters with fusion mechanisms compare to full fine-tuning under domain shift.
+This repository holds a controlled comparison of **traditional empirical risk minimization (ERM)** against **parameter-efficient LoRA-based adaptation** for cross-domain sentiment classification. We measure how domain-specific lightweight adapters joined by a fusion gate hold up against full fine-tuning under domain shift. The project ran from September to November 2025.
 
 ### Key Contributions
 
 1. **Systematic Multi-Method Comparison**: Five model configurations spanning classical baselines to parameter-efficient domain adaptation
-2. **Cross-Domain Robustness Evaluation**: Training on IMDB+Yelp, testing on Amazon product reviews
+2. **Cross-Domain Evaluation**: Training on IMDB+Yelp, testing on Amazon product reviews
 3. **Test-Time Adaptation**: Unsupervised entropy minimization (TENT) on fusion gates for target domain
 4. **Rigorous Experimental Protocol**: Unified preprocessing, stratified K-fold CV, Optuna hyperparameter optimization (10-15 trials per model)
-5. **Comprehensive Metrics**: Accuracy, Macro-F₁, ROC-AUC, Expected Calibration Error (ECE), confusion matrices
+5. **Metrics Reported**: Accuracy, Macro-F₁, ROC-AUC, Expected Calibration Error (ECE), confusion matrices
 
 ### Research Questions
 
@@ -86,7 +86,7 @@ We conduct experiments across three review domains with distinct linguistic char
 
 All datasets use stratified sampling with balanced positive/negative labels and fixed random seed (42) for reproducibility.
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 SC4001-Group-Project/
@@ -132,7 +132,7 @@ SC4001-Group-Project/
 
 (Note that under the fine_tuning subfolder, first refers to the pre-processing, second refers to the training script, and third refers to the evaluation ipynb) 
 
-Our experimental design follows a rigorous protocol to ensure fair comparison and reproducibility:
+The experimental design keeps the comparison fair and the runs reproducible:
 
 ### Unified Experimental Protocol
 
@@ -166,7 +166,7 @@ Purpose: Transfer learning baseline with minimal adaptation
 Base model: bert-base-uncased (110M params)
 Architecture: BERT encoder → Classification head on [CLS] token
 Trainable parameters: ~109.5M (all parameters updated)
-Purpose: State-of-the-art full fine-tuning benchmark
+Purpose: Full fine-tuning benchmark
 ```
 
 **Training Details**:
@@ -254,7 +254,7 @@ Configuration:
 | **Modularity** | Monolithic | Composable domain experts |
 | **Adaptation** | Retrain from scratch | TENT gate-only updates |
 
-## 💻 Installation
+## Installation
 
 ### Prerequisites
 
@@ -314,7 +314,7 @@ python -c "import optuna; print(f'Optuna: {optuna.__version__}')"
 
 Expected output should confirm all libraries are installed without errors.
 
-## 🚀 Usage
+## Usage
 
 ### Complete Experimental Pipeline
 
@@ -480,7 +480,7 @@ python train_method_b_e5.py --n_trials 3
 
 This completes in ~30-45 minutes total but may yield suboptimal hyperparameters.
 
-## 📊 Results Summary
+## Results Summary
 
 ### In-Domain Performance (IMDB + Yelp Test Sets)
 
@@ -496,10 +496,10 @@ Performance averaged across IMDB and Yelp held-out test sets:
 | **Fusion (pre-TENT)** | **0.9483** | **0.9482** | **0.9483** | **0.9482** | **0.9844** | **295k** |
 
 **Key Findings**:
-- ✅ **Fusion model achieves best in-domain performance** across all metrics
-- ✅ Outperforms BERT full fine-tuning (+1.1 pp Macro-F₁) with **<1% parameters**
-- ✅ Outperforms frozen E5 baseline (+0.7 pp Macro-F₁) through domain specialization
-- ✅ ROC-AUC effectively saturated (>0.98) for all transformer-based methods
+- **Fusion model achieves best in-domain performance** across all metrics
+- Outperforms BERT full fine-tuning (+1.1 pp Macro-F₁) with **<1% parameters**
+- Outperforms frozen E5 baseline (+0.7 pp Macro-F₁) through domain specialization
+- ROC-AUC effectively saturated (>0.98) for all transformer-based methods
 
 ---
 
@@ -517,10 +517,10 @@ Generalization to unseen product review domain (trained on movies + restaurants)
 | **Fusion (pre-TENT)** | **0.9428** | **0.9429** | **0.9426** | **0.9427** | **0.9833** | **-0.55 pp** |
 
 **Key Findings**:
-- ✅ **Fusion model shows best cross-domain generalization** (smallest performance drop)
-- ✅ Outperforms BERT full fine-tuning on Amazon (+1.4 pp Macro-F₁)
-- ✅ Domain-specific adapters + fusion → better robustness under shift
-- ✅ Frozen E5 representations provide strong transfer baseline
+- **Fusion model shows best cross-domain generalization** (smallest performance drop)
+- Outperforms BERT full fine-tuning on Amazon (+1.4 pp Macro-F₁)
+- Domain-specific adapters + fusion: better stability under shift
+- Frozen E5 representations provide strong transfer baseline
 
 ---
 
@@ -530,16 +530,16 @@ Unsupervised adaptation via gate-only entropy minimization on unlabeled Amazon d
 
 | Snapshot | Step | Accuracy | Macro-F₁ | ROC-AUC | Δ from Pre-TENT |
 |----------|------|----------|----------|---------|-----------------|
-| Pre-TENT (Fusion) | 0 | 0.9428 | 0.9427 | 0.9833 | — |
+| Pre-TENT (Fusion) | 0 | 0.9428 | 0.9427 | 0.9833 | baseline |
 | TENT Step 1 | 1 | 0.9433 | 0.9432 | 0.9836 | +0.05 pp |
 | **TENT Best** | **2** | **0.9435** | **0.9433** | **0.9837** | **+0.07 pp** |
 | TENT Step 3+ | 3+ | ↓ | ↓ | ↓ | *over-adaptation* |
 
 **Key Findings**:
-- ✅ TENT improves cross-domain performance with **no target labels**
-- ✅ Best results after 2 adaptation steps (~0.07 pp gain)
-- ⚠️ Over-adaptation beyond step 2 → performance degradation
-- ✅ Updates only ~10³ gate parameters (E5 + adapters frozen)
+- TENT improves cross-domain performance with **no target labels**
+- Best results after 2 adaptation steps (~0.07 pp gain)
+- Over-adaptation beyond step 2 → performance degradation
+- Updates only ~10³ gate parameters (E5 + adapters frozen)
 
 **Practical Insight**: Early stopping on a small validation set crucial to prevent over-adaptation.
 
@@ -593,11 +593,11 @@ Failure patterns observed in cross-domain evaluation:
 
 2. **Efficiency**: Achieves superior results with <1% trainable parameters (295k vs 109.5M), 1.7× faster training, and 366× smaller storage
 
-3. **Robustness**: Smallest performance degradation under domain shift (-0.55 pp vs -0.8 pp for BERT)
+3. **Stability**: Smallest performance drop under domain shift (-0.55 pp against -0.8 pp for BERT)
 
 4. **Adaptation**: Test-time entropy minimization (TENT) provides small but consistent gains (+0.07 pp) with zero target labels
 
-5. **Modularity**: Domain-specific LoRA adapters enable flexible composition and adaptation without catastrophic forgetting
+5. **Modularity**: Domain-specific LoRA adapters can be composed and adapted freely, with no catastrophic forgetting
 
 **Recommended Visualizations** (from `third.ipynb`):
 - Table 4: In-domain performance comparison
@@ -655,7 +655,7 @@ To validate our results:
 - TF-IDF and E5 models can train on CPU (~2-3× slower)
 - BERT full fine-tuning not recommended on CPU (>24 hours)
 
-## 📖 References
+## References
 
 ### Key Papers and Theoretical Foundations
 
@@ -694,7 +694,7 @@ To validate our results:
 
 ---
 
-## 👥 Contributors
+## Contributors
 
 **Project Team**:
 - Ganesh Rudra Prasadh
