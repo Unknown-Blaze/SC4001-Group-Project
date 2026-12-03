@@ -18,7 +18,7 @@ Python, PyTorch 2.1, Hugging Face Transformers and Datasets, PEFT (LoRA), Optuna
 
 ## Run
 
-The guide further down refers to `train_all_models.py` and `train_method_b_e5.py`; in this repository those trainers are `fine_tuning/second.py` (Method A) and `lora/train.py` (Method B).
+Method A trains with `fine_tuning/second.py` and Method B with `lora/train.py`.
 
 ```bash
 pip install -r requirements.txt
@@ -105,11 +105,8 @@ SC4001-Group-Project/
 │
 ├── fine_tuning/                       # Method A: Pooled ERM Baselines
 │   ├── first.ipynb                    # [1] Data preprocessing pipeline
-│   ├── train_all_models.py            # [2] Unified training script (all baselines)
+│   ├── second.py                      # [2] Unified training script (all baselines)
 │   ├── third.ipynb                    # [3] Evaluation & visualization
-│   ├── train_bert_only.py             # Standalone BERT trainer
-│   ├── run_training.sh                # Bash wrapper for training
-│   ├── TRAINING_README.md             # Detailed methodology documentation
 │   ├── requirements.txt               # Method A dependencies
 │   └── models/                        # Trained model checkpoints
 │       ├── tfidf_ffnn/
@@ -117,7 +114,7 @@ SC4001-Group-Project/
 │       └── bert_finetuned/
 │
 └── lora/                              # Method B: LoRA + Domain Adaptation
-    ├── train_method_b_e5.py           # LoRA training with domain fusion
+    ├── train.py                       # LoRA training with domain fusion
     ├── models_e5.py                   # Model architectures (LoRA + fusion gate)
     ├── metrics_utils.py               # Evaluation utilities
     ├── inference.py                   # Inference script for trained models
@@ -348,36 +345,34 @@ jupyter notebook first.ipynb
 **All three baselines** (TF-IDF, E5, BERT):
 ```bash
 cd fine_tuning
-python train_all_models.py 2>&1 | tee training_log.txt
+python second.py 2>&1 | tee training_log.txt
 ```
 
 **Specific models**:
 ```bash
 # TF-IDF baseline only (~30 min)
-python train_all_models.py --models tfidf
+python second.py --models tfidf
 
 # E5 classifier only (~25 min)
-python train_all_models.py --models e5
+python second.py --models e5
 
 # BERT full fine-tuning only (~2.5 hours)
-python train_all_models.py --models bert
-# Or use the dedicated script:
-python train_bert_only.py
+python second.py --models bert
 
 # Combination
-python train_all_models.py --models e5 bert
+python second.py --models e5 bert
 ```
 
 **Custom hyperparameter search**:
 ```bash
 # More thorough search (longer training time)
-python train_all_models.py --n-trials 20
+python second.py --n-trials 20
 
 # Reduced search for testing
-python train_all_models.py --n-trials 3 --models tfidf
+python second.py --n-trials 3 --models tfidf
 
 # Skip Optuna and use saved hyperparameters
-python train_all_models.py --skip-optuna
+python second.py --skip-optuna
 ```
 
 **Expected training times** (with GPU):
@@ -398,7 +393,7 @@ python train_all_models.py --skip-optuna
 
 ```bash
 cd lora
-python train_method_b_e5.py 2>&1 | tee lora_training_log.txt
+python train.py 2>&1 | tee lora_training_log.txt
 ```
 
 **Training stages** (automatic sequential execution):
@@ -420,18 +415,7 @@ python train_method_b_e5.py 2>&1 | tee lora_training_log.txt
 
 **Total pipeline time**: ~1.5-2 hours
 
-**Custom options**:
-```bash
-# Reduced trials for faster testing
-python train_method_b_e5.py --n_trials 5
-
-# Custom output directory
-python train_method_b_e5.py --output_dir custom_outputs
-
-# Skip stages if adapters already exist
-python train_method_b_e5.py --skip_imdb  # Use existing IMDB adapter
-python train_method_b_e5.py --skip_yelp  # Use existing Yelp adapter
-```
+**Custom options**: `train.py` takes no command-line options. The number of Optuna trials (`n_trials`) and the output directory (`output_dir`) are arguments of its training functions, so change them in `lora/train.py`.
 
 **Outputs**:
 - LoRA adapters: `outputs/domain_adapter_{imdb,yelp}.pt`
@@ -471,11 +455,11 @@ For faster testing or debugging:
 ```bash
 # Method A with minimal trials
 cd fine_tuning
-python train_all_models.py --n-trials 3 --models tfidf
+python second.py --n-trials 3 --models tfidf
 
 # Method B with minimal trials
 cd ../lora
-python train_method_b_e5.py --n_trials 3
+python train.py  # lower n_trials in train.py first
 ```
 
 This completes in ~30-45 minutes total but may yield suboptimal hyperparameters.
@@ -623,9 +607,9 @@ To validate our results:
    ```bash
    # Retrain all models from scratch
    cd fine_tuning
-   python train_all_models.py --n-trials 10
+   python second.py --n-trials 10
    cd ../lora
-   python train_method_b_e5.py --n_trials 10
+   python train.py
    cd ../fine_tuning
    jupyter notebook third.ipynb  # Evaluate
    ```
@@ -724,11 +708,11 @@ pip install -r requirements.txt
 ```bash
 # Method A (all baselines)
 cd fine_tuning
-python train_all_models.py
+python second.py
 
 # Method B (LoRA + fusion)
 cd lora
-python train_method_b_e5.py
+python train.py
 ```
 
 ### Evaluation
